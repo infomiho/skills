@@ -4,12 +4,8 @@
     "./skills/engineering/browser-bridge",
     "./skills/engineering/review",
     "./skills/engineering/strict-review",
-    "./skills/productivity/source-to-article",
     "./skills/productivity/bro",
-    "./skills/productivity/create-presentation",
-    "./skills/productivity/product-description",
     "./skills/productivity/ux-review",
-    "./skills/workflows/scratch",
-    "./skills/workflows/rfc-discussion"
+    "./skills/workflows/scratch"
   ]
 }
