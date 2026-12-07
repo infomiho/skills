@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Picturebook title</title>
+    <script type="module" src="https://esm.sh/iconify-icon@3.0.2"></script>
+    <style>
+      :root {
+        --color-ink: #111;
+        --color-ink-soft: #555;
+        --color-paper: #fff;
+        --color-line: #d9d9d9;
+        --color-fill: #f5f5f5;
+        --color-ok: #1a7f37;
+        --color-ok-soft: color-mix(in srgb, var(--color-ok) 12%, var(--color-paper));
+        --color-warn: #9a6700;
+        --color-warn-soft: color-mix(in srgb, var(--color-warn) 14%, var(--color-paper));
+        --color-bad: #c62828;
+        --color-bad-soft: color-mix(in srgb, var(--color-bad) 10%, var(--color-paper));
+        --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --border: 1px solid var(--color-line);
+        --border-strong: 2px solid var(--color-ink);
+        --border-dashed: 2px dashed var(--color-line);
+        --gap: clamp(0.6rem, 1.3vw, 1.1rem);
+        --page-padding: clamp(1.4rem, 4.5vw, 3.5rem);
+        --pager-height: 3rem;
+        --icon-size: 1.6em;
+        --icon-size-big: 4rem;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font: clamp(14px, 1.15vw, 18px)/1.4 var(--font-body);
+        color: var(--color-ink);
+        background: var(--color-paper);
+      }
+      code,
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+      }
+      iconify-icon {
+        font-size: var(--icon-size);
+        flex: none;
+      }
+      iconify-icon.big {
+        font-size: var(--icon-size-big);
+      }
+
+      .page {
+        min-height: 100dvh;
+        display: none;
+        grid-template-rows: auto 1fr auto;
+        gap: var(--gap);
+        padding: var(--page-padding);
+        padding-bottom: calc(var(--page-padding) + var(--pager-height));
+      }
+      .page.current {
+        display: grid;
+      }
+      .page h2 {
+        margin: 0;
+        font-size: clamp(1.5rem, 3vw, 2.6rem);
+        line-height: 1.15;
+      }
+      .page > p {
+        margin: 0;
+        color: var(--color-ink-soft);
+        font-size: 1.05em;
+        max-width: 52rem;
+      }
+      .picture {
+        display: grid;
+        place-items: center;
+        min-height: 0;
+      }
+
+      .cover {
+        place-content: center;
+        grid-template-rows: none;
+        text-align: center;
+      }
+      .cover h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(2rem, 4.8vw, 3.6rem);
+        line-height: 1.1;
+      }
+      .cover p {
+        margin-inline: auto;
+      }
+
+      .pager {
+        position: fixed;
+        inset: auto 0 0 0;
+        height: var(--pager-height);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.9rem;
+        font: 0.8rem var(--font-mono);
+        color: var(--color-ink-soft);
+      }
+      .pager button {
+        display: inline-flex;
+        align-items: center;
+        font: inherit;
+        color: var(--color-ink);
+        background: var(--color-paper);
+        border: var(--border);
+        padding: 0.25rem 0.6rem;
+        cursor: pointer;
+      }
+      .pager button:disabled {
+        color: var(--color-line);
+        cursor: default;
+      }
+      .pager iconify-icon {
+        font-size: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="book">
+      <section class="page cover">
+        <h1>Picturebook title</h1>
+        <p>One sentence on what this explains.</p>
+      </section>
+
+      <section class="page">
+        <h2>Slide title</h2>
+        <div class="picture"></div>
+      </section>
+    </main>
+
+    <nav class="pager">
+      <button id="previous" type="button" aria-label="Previous slide">
+        <iconify-icon icon="solar:arrow-left-linear"></iconify-icon>
+      </button>
+      <span id="counter"></span>
+      <button id="next" type="button" aria-label="Next slide">
+        <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
+      </button>
+    </nav>
+
+    <script type="module">
+      const pages = [...document.querySelectorAll("#book > .page")];
+      const counter = document.querySelector("#counter");
+      const previousButton = document.querySelector("#previous");
+      const nextButton = document.querySelector("#next");
+      const lastIndex = pages.length - 1;
+      const nextKeys = ["ArrowRight", "PageDown", " "];
+      const previousKeys = ["ArrowLeft", "PageUp"];
+      let currentIndex = 0;
+
+      const clampIndex = (index) => Math.min(Math.max(index, 0), lastIndex);
+
+      const indexFromHash = () => {
+        const slideNumber = Number.parseInt(location.hash.slice(1), 10);
+        return Number.isNaN(slideNumber) ? 0 : clampIndex(slideNumber - 1);
+      };
+
+      const show = (index) => {
+        currentIndex = clampIndex(index);
+        const slideNumber = currentIndex + 1;
+        pages.forEach((page, pageIndex) => {
+          page.classList.toggle("current", pageIndex === currentIndex);
+        });
+        counter.textContent = `${slideNumber} / ${pages.length}`;
+        previousButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === lastIndex;
+        history.replaceState(null, "", `#${slideNumber}`);
+        window.scrollTo(0, 0);
+      };
+
+      previousButton.addEventListener("click", () => show(currentIndex - 1));
+      nextButton.addEventListener("click", () => show(currentIndex + 1));
+      document.addEventListener("keydown", (event) => {
+        if (nextKeys.includes(event.key)) show(currentIndex + 1);
+        if (previousKeys.includes(event.key)) show(currentIndex - 1);
+      });
+      window.addEventListener("hashchange", () => show(indexFromHash()));
+
+      show(indexFromHash());
+    </script>
+  </body>
+</html>
