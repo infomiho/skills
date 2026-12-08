@@ -12,6 +12,7 @@ Copy [assets/template.html](assets/template.html) to a working file and build on
 
 - Design tokens, slide layout, next/prev buttons, keyboard and `#N` navigation
 - Solar icons: `<iconify-icon icon="solar:NAME-linear">`, add `class="big"` for a picture-sized one
+- Syntax highlighting: `<pre><code data-lang="NAME">`
 
 Open the file directly in the browser, no server.
 

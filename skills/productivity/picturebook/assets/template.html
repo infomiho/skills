@@ -28,6 +28,15 @@
         --pager-height: 3rem;
         --icon-size: 1.6em;
         --icon-size-big: 4rem;
+        --sh-class: #2d5e9d;
+        --sh-identifier: var(--color-ink);
+        --sh-sign: var(--color-ink-soft);
+        --sh-property: #0550ae;
+        --sh-entity: #0e7490;
+        --sh-jsxliterals: #6f42c1;
+        --sh-string: var(--color-ok);
+        --sh-keyword: var(--color-bad);
+        --sh-comment: #767676;
       }
 
       * {
@@ -47,6 +56,17 @@
       .mono {
         font-family: var(--font-mono);
         font-size: 0.88em;
+      }
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        background: var(--color-fill);
+        border: var(--border);
+        overflow-x: auto;
+        line-height: 1.5;
+      }
+      pre code {
+        font-size: 0.9em;
       }
       iconify-icon {
         font-size: var(--icon-size);
@@ -190,6 +210,30 @@
       window.addEventListener("hashchange", () => show(indexFromHash()));
 
       show(indexFromHash());
+    </script>
+    <script type="module">
+      import { highlight } from "https://esm.sh/sugar-high@2.7.0";
+      import { lang } from "https://esm.sh/sugar-high@2.7.0/lang";
+
+      const dedent = (text) => {
+        const lines = text.replace(/^\n/, "").replace(/\n[ \t]*$/, "").split("\n");
+        const indents = lines
+          .filter((line) => line.trim())
+          .map((line) => line.match(/^[ \t]*/)[0].length);
+        const minIndent = indents.length ? Math.min(...indents) : 0;
+        return lines.map((line) => line.slice(minIndent)).join("\n");
+      };
+
+      const resolveLang = (block) => {
+        const raw = block.dataset.lang ?? block.className.match(/\blanguage-(\S+)/)?.[1];
+        return raw ? lang(raw) : undefined;
+      };
+
+      for (const block of document.querySelectorAll("pre > code")) {
+        const language = resolveLang(block);
+        const options = language ? { lang: language } : undefined;
+        block.innerHTML = highlight(dedent(block.textContent), options);
+      }
     </script>
   </body>
 </html>
