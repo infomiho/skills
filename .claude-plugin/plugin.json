@@ -4,6 +4,7 @@
     "./skills/engineering/browser-bridge",
     "./skills/engineering/review",
     "./skills/engineering/strict-review",
+    "./skills/engineering/type-design",
     "./skills/productivity/bro",
     "./skills/productivity/ux-review",
     "./skills/workflows/scratch"

@@ -21,4 +21,5 @@ npx skills add infomiho/skills --skill scratch
 - `review` - Review code changes for correctness, clarity, and potential issues.
 - `strict-review` - Strict, first-principles PR review that questions the necessity of every change.
 - `scratch` - Work in scratch/prototype directories with the usual stack, process, and deployment preferences.
+- `type-design` - Design types that encode the domain and make illegal states unrepresentable. [Source](https://www.youtube.com/watch?v=Vhjo1myKaCk)
 - `ux-review` - Review websites, apps, UI code, screenshots, and product flows for usability issues.
