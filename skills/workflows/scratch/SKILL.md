@@ -31,21 +31,19 @@ Avoid salesy language.
 
 ## Style
 
-Default to a minimal, technical, black-and-white aesthetic with Majorelle blue accents.
+Default to a minimal, technical aesthetic.
 
-Base UI decisions on UX needs.
+Make UI decisions based on UX needs.
 
 ## Stacks
 
 For reports, consider raw HTML with modern CSS. See [references/raw-html-reports.md](references/raw-html-reports.md).
 
-For UI-heavy prototypes, consider static Vite + Preact with pre-rendering. See [references/static-vite-preact.md](references/static-vite-preact.md).
+For UI-heavy prototypes, consider static TanStack Start with pre-rendering. For simple backend + frontend services, consider TanStack Start. See [references/tanstack-start.md](references/tanstack-start.md).
 
-For simple backend + frontend services, consider TanStack Start. See [references/tanstack-start.md](references/tanstack-start.md).
+SQLite is acceptable for throwaway persistence. SQLite is acceptable for production when mounted properly.
 
-SQLite is acceptable for throwaway persistence. For production, default to Postgres; SQLite is also acceptable when mounted properly.
-
-Prefer Shiki for syntax highlighting.
+Prefer Sugar High for syntax highlighting.
 
 ## Deployment
 

@@ -2,7 +2,7 @@
 
 Use raw HTML for reports intended to be static, easy to deploy, and easy to inspect.
 
-Prefer modern CSS when it reduces file size or improves clarity:
+Use modern CSS:
 
 - custom properties
 - cascade layers
