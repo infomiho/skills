@@ -7,36 +7,47 @@
     <script type="module" src="https://esm.sh/iconify-icon@3.0.2"></script>
     <style>
       :root {
-        --color-ink: #111;
-        --color-ink-soft: #555;
-        --color-paper: #fff;
-        --color-line: #d9d9d9;
-        --color-fill: #f5f5f5;
-        --color-ok: #1a7f37;
-        --color-ok-soft: color-mix(in srgb, var(--color-ok) 12%, var(--color-paper));
-        --color-warn: #9a6700;
-        --color-warn-soft: color-mix(in srgb, var(--color-warn) 14%, var(--color-paper));
-        --color-bad: #c62828;
-        --color-bad-soft: color-mix(in srgb, var(--color-bad) 10%, var(--color-paper));
+        --color-ink: #3b3844;
+        --color-ink-soft: #645f6e;
+        --color-paper: #fcf9f3;
+        --color-surface: #fffefb;
+        --color-line: #e6dfd3;
+        --color-fill: #f5f0e6;
+        --color-blue: #dce8f5;
+        --color-lavender: #e7e1f5;
+        --color-pink: #f8e0e6;
+        --color-peach: #fbe6d6;
+        --color-yellow: #f8efcb;
+        --color-mint: #dcefe3;
+        --color-ok: #38704f;
+        --color-ok-soft: var(--color-mint);
+        --color-warn: #85601a;
+        --color-warn-soft: var(--color-yellow);
+        --color-bad: #a84855;
+        --color-bad-soft: var(--color-pink);
         --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
         --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
         --border: 1px solid var(--color-line);
         --border-strong: 2px solid var(--color-ink);
         --border-dashed: 2px dashed var(--color-line);
+        --radius-small: 0.5rem;
+        --radius: 1rem;
+        --radius-large: 1.5rem;
+        --radius-pill: 999px;
         --gap: clamp(0.6rem, 1.3vw, 1.1rem);
         --page-padding: clamp(1.4rem, 4.5vw, 3.5rem);
         --pager-height: 3rem;
         --icon-size: 1.6em;
         --icon-size-big: 4rem;
-        --sh-class: #2d5e9d;
+        --sh-class: #456a9c;
         --sh-identifier: var(--color-ink);
         --sh-sign: var(--color-ink-soft);
-        --sh-property: #0550ae;
-        --sh-entity: #0e7490;
-        --sh-jsxliterals: #6f42c1;
+        --sh-property: #3f6699;
+        --sh-entity: #2f7180;
+        --sh-jsxliterals: #7359a6;
         --sh-string: var(--color-ok);
         --sh-keyword: var(--color-bad);
-        --sh-comment: #767676;
+        --sh-comment: #6b6675;
       }
 
       * {
@@ -62,6 +73,8 @@
         padding: 1rem 1.25rem;
         background: var(--color-fill);
         border: var(--border);
+        border-radius: var(--radius);
+        max-width: 100%;
         overflow-x: auto;
         line-height: 1.5;
       }
@@ -79,13 +92,16 @@
       .page {
         min-height: 100dvh;
         display: none;
-        grid-template-rows: auto 1fr auto;
+        flex-direction: column;
         gap: var(--gap);
         padding: var(--page-padding);
         padding-bottom: calc(var(--page-padding) + var(--pager-height));
       }
       .page.current {
-        display: grid;
+        display: flex;
+      }
+      .page :is(h1, h2) {
+        text-wrap: balance;
       }
       .page h2 {
         margin: 0;
@@ -96,17 +112,17 @@
         margin: 0;
         color: var(--color-ink-soft);
         font-size: 1.05em;
-        max-width: 52rem;
+        max-width: 65ch;
       }
       .picture {
+        flex: 1 0 auto;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         place-items: center;
-        min-height: 0;
       }
 
       .cover {
-        place-content: center;
-        grid-template-rows: none;
+        justify-content: center;
         text-align: center;
       }
       .cover h1 {
@@ -128,16 +144,21 @@
         gap: 0.9rem;
         font: 0.8rem var(--font-mono);
         color: var(--color-ink-soft);
+        background: var(--color-paper);
       }
       .pager button {
         display: inline-flex;
         align-items: center;
         font: inherit;
         color: var(--color-ink);
-        background: var(--color-paper);
+        background: var(--color-surface);
         border: var(--border);
-        padding: 0.25rem 0.6rem;
+        border-radius: var(--radius-pill);
+        padding: 0.35rem 0.8rem;
         cursor: pointer;
+      }
+      .pager button:hover:not(:disabled) {
+        background: var(--color-fill);
       }
       .pager button:disabled {
         color: var(--color-line);
@@ -165,7 +186,7 @@
       <button id="previous" type="button" aria-label="Previous slide">
         <iconify-icon icon="solar:arrow-left-linear"></iconify-icon>
       </button>
-      <span id="counter"></span>
+      <span id="counter" role="status"></span>
       <button id="next" type="button" aria-label="Next slide">
         <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
       </button>
@@ -180,6 +201,12 @@
       const nextKeys = ["ArrowRight", "PageDown", " "];
       const previousKeys = ["ArrowLeft", "PageUp"];
       let currentIndex = 0;
+
+      const hasModifier = (event) =>
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+
+      const isSpaceOnControl = (event) =>
+        event.key === " " && event.target.closest("a, button, input, select, textarea, summary");
 
       const clampIndex = (index) => Math.min(Math.max(index, 0), lastIndex);
 
@@ -204,6 +231,7 @@
       previousButton.addEventListener("click", () => show(currentIndex - 1));
       nextButton.addEventListener("click", () => show(currentIndex + 1));
       document.addEventListener("keydown", (event) => {
+        if (hasModifier(event) || isSpaceOnControl(event)) return;
         if (nextKeys.includes(event.key)) show(currentIndex + 1);
         if (previousKeys.includes(event.key)) show(currentIndex - 1);
       });

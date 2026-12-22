@@ -29,6 +29,9 @@ Open the file directly in the browser, no server.
 2. Visual style
   - Visuals (diagrams, illustrations) carry the idea
   - Consistent components
+  - Rounded corners on every box, use the `--radius` tokens
+  - Pastel fills (`--color-blue`, `--color-peach`...) with ink text to tell parts apart
+  - `ok`, `warn` and `bad` colors only for meaning
   - No animations
   - No decorative fluff
 
