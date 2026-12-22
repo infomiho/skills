@@ -13,6 +13,17 @@ Copy [assets/template.html](assets/template.html) to a working file and build on
 - Design tokens, slide layout, next/prev buttons, keyboard and `#N` navigation
 - Solar icons: `<iconify-icon icon="solar:NAME-linear">`, add `class="big"` for a picture-sized one
 - Syntax highlighting: `<pre><code data-lang="NAME">`
+- One example slide per layout. Copy the ones you need, swap in your content, delete the rest
+
+Layouts go inside `.picture`:
+
+- `.flow`: parts connected by arrows, `data-link` labels an arrow
+- `.compare`: parts side by side
+- `.lanes`: who does what over time
+- `.group`: parts that belong together
+- `.node`: one part, with an icon, a label and a short note
+
+They are a starting point. When the idea needs a different picture, draw it with the template's tokens.
 
 Open the file directly in the browser, no server.
 
@@ -23,15 +34,14 @@ Open the file directly in the browser, no server.
   - Define every term a slide uses
   - Plain words, no jargon
   - Laconic sentences, no walls of text
+  - Titles state the takeaway
   - Build from first principles, one step at a time
   - Leave out session context
 
 2. Visual style
   - Visuals (diagrams, illustrations) carry the idea
   - Consistent components
-  - Rounded corners on every box, use the `--radius` tokens
-  - Pastel fills (`--color-blue`, `--color-peach`...) with ink text to tell parts apart
-  - `ok`, `warn` and `bad` colors only for meaning
+  - Color carries meaning: the same color means the same thing on every slide
   - No animations
   - No decorative fluff
 

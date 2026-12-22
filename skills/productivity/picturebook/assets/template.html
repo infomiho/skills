@@ -15,30 +15,32 @@
         --color-fill: #f5f0e6;
         --color-blue: #dce8f5;
         --color-lavender: #e7e1f5;
-        --color-pink: #f8e0e6;
         --color-peach: #fbe6d6;
-        --color-yellow: #f8efcb;
-        --color-mint: #dcefe3;
         --color-ok: #38704f;
-        --color-ok-soft: var(--color-mint);
+        --color-ok-soft: #dcefe3;
         --color-warn: #85601a;
-        --color-warn-soft: var(--color-yellow);
+        --color-warn-soft: #f8efcb;
         --color-bad: #a84855;
-        --color-bad-soft: var(--color-pink);
+        --color-bad-soft: #f8e0e6;
         --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
         --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --text-title: clamp(1.75rem, 3.4vw, 3rem);
+        --text-lead: clamp(1.15rem, 1.75vw, 1.55rem);
+        --text-body: clamp(1rem, 1.35vw, 1.2rem);
+        --text-small: clamp(0.875rem, 1.1vw, 1rem);
         --border: 1px solid var(--color-line);
-        --border-strong: 2px solid var(--color-ink);
-        --border-dashed: 2px dashed var(--color-line);
-        --radius-small: 0.5rem;
+        --radius-small: 0.6rem;
         --radius: 1rem;
         --radius-large: 1.5rem;
         --radius-pill: 999px;
-        --gap: clamp(0.6rem, 1.3vw, 1.1rem);
+        --gap: clamp(0.75rem, 1.5vw, 1.25rem);
+        --arrow-gap: clamp(3.5rem, 6vw, 5.5rem);
+        --arrow-gap-labelled: clamp(6rem, 10vw, 9rem);
         --page-padding: clamp(1.4rem, 4.5vw, 3.5rem);
+        --page-width: 80rem;
         --pager-height: 3rem;
         --icon-size: 1.6em;
-        --icon-size-big: 4rem;
+        --icon-size-big: clamp(3.5rem, 6.5vw, 5.5rem);
         --sh-class: #456a9c;
         --sh-identifier: var(--color-ink);
         --sh-sign: var(--color-ink-soft);
@@ -59,7 +61,7 @@
         margin: 0;
       }
       body {
-        font: clamp(14px, 1.15vw, 18px)/1.4 var(--font-body);
+        font: var(--text-body)/1.4 var(--font-body);
         color: var(--color-ink);
         background: var(--color-paper);
       }
@@ -67,6 +69,7 @@
       .mono {
         font-family: var(--font-mono);
         font-size: 0.88em;
+        overflow-wrap: anywhere;
       }
       pre {
         margin: 0;
@@ -95,6 +98,7 @@
         flex-direction: column;
         gap: var(--gap);
         padding: var(--page-padding);
+        padding-inline: max(var(--page-padding), (100% - var(--page-width)) / 2);
         padding-bottom: calc(var(--page-padding) + var(--pager-height));
       }
       .page.current {
@@ -105,20 +109,207 @@
       }
       .page h2 {
         margin: 0;
-        font-size: clamp(1.5rem, 3vw, 2.6rem);
+        font-size: var(--text-title);
         line-height: 1.15;
       }
       .page > p {
         margin: 0;
         color: var(--color-ink-soft);
-        font-size: 1.05em;
+        font-size: var(--text-lead);
         max-width: 65ch;
       }
       .picture {
         flex: 1 0 auto;
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        place-items: center;
+        align-content: center;
+        gap: calc(var(--gap) * 2);
+      }
+      .picture > pre {
+        font-size: var(--text-lead);
+      }
+
+      .node,
+      .group,
+      .step {
+        --tone: var(--color-fill);
+        --tone-ink: var(--color-ink);
+        background: var(--tone);
+      }
+      :where(.group) .node {
+        --tone: var(--color-surface);
+      }
+      .blue {
+        --tone: var(--color-blue);
+      }
+      .lavender {
+        --tone: var(--color-lavender);
+      }
+      .peach {
+        --tone: var(--color-peach);
+      }
+      .ok {
+        --tone: var(--color-ok-soft);
+        --tone-ink: var(--color-ok);
+      }
+      .warn {
+        --tone: var(--color-warn-soft);
+        --tone-ink: var(--color-warn);
+      }
+      .bad {
+        --tone: var(--color-bad-soft);
+        --tone-ink: var(--color-bad);
+      }
+
+      .node {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 0.5rem;
+        min-height: clamp(10rem, 40vh, 22rem);
+        padding: 1.5rem;
+        border-radius: var(--radius-large);
+        text-align: center;
+      }
+      .node > iconify-icon {
+        font-size: var(--icon-size-big);
+        color: var(--tone-ink);
+      }
+      .node > strong {
+        font-size: var(--text-lead);
+        line-height: 1.2;
+      }
+      .node > p {
+        margin: 0;
+        max-width: 28ch;
+        text-wrap: balance;
+      }
+
+      .group {
+        display: grid;
+        gap: var(--gap);
+        padding: 1.5rem;
+        border-radius: calc(var(--radius-large) + 1.5rem);
+      }
+      .group > strong {
+        text-align: center;
+      }
+      .group .node {
+        min-height: clamp(8rem, 26vh, 15rem);
+      }
+
+      .compare {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: calc(var(--gap) * 1.5);
+      }
+
+      .flow {
+        --arrow: "→";
+        --arrow-width: var(--arrow-gap);
+        display: flex;
+        gap: var(--arrow-width);
+      }
+      .flow:has(> [data-link]) {
+        --arrow-width: var(--arrow-gap-labelled);
+      }
+      .flow > * {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .flow > .group {
+        flex-grow: 2;
+      }
+      .flow > :not(:last-child)::after,
+      .flow > [data-link]::before {
+        position: absolute;
+        inset: 0 auto 0 100%;
+        width: var(--arrow-width);
+        display: grid;
+        place-content: center;
+        text-align: center;
+        color: var(--color-ink-soft);
+      }
+      .flow > :not(:last-child)::after {
+        content: var(--arrow);
+        font-size: var(--text-title);
+      }
+      .flow > [data-link]::before {
+        content: attr(data-link);
+        padding-bottom: calc(var(--text-title) * 1.6);
+        font-size: var(--text-small);
+        line-height: 1.2;
+      }
+
+      .lanes {
+        --steps: 3;
+        display: grid;
+        grid-template-columns: max-content repeat(var(--steps), minmax(8rem, 1fr));
+        gap: var(--gap);
+        overflow-x: auto;
+      }
+      .lanes::after {
+        content: "time →";
+        grid-column: 2 / -1;
+        text-align: end;
+        font-size: var(--text-small);
+        color: var(--color-ink-soft);
+      }
+      .lane {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: subgrid;
+        align-items: stretch;
+      }
+      .lane > strong {
+        align-self: center;
+        padding-inline-end: 1rem;
+      }
+      .step {
+        grid-column: calc(var(--at) + 1) / span var(--span, 1);
+        display: grid;
+        place-content: center;
+        min-height: clamp(4.5rem, 14vh, 7.5rem);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius);
+        text-align: center;
+        font-size: var(--text-lead);
+        line-height: 1.25;
+        color: var(--tone-ink);
+      }
+
+      @media (max-width: 760px) {
+        .compare {
+          grid-auto-flow: row;
+        }
+        .flow {
+          --arrow: "↓";
+          flex-direction: column;
+        }
+        .flow > *,
+        .flow > .group {
+          flex: none;
+        }
+        .node,
+        .group .node {
+          min-height: 0;
+        }
+        .flow,
+        .flow:has(> [data-link]) {
+          --arrow-width: var(--arrow-gap);
+        }
+        .flow > :not(:last-child)::after,
+        .flow > [data-link]::before {
+          inset: 100% 0 auto;
+          width: auto;
+          height: var(--arrow-width);
+        }
+        .flow > [data-link]::before {
+          justify-content: start;
+          padding: 0 0 0 calc(50% + var(--text-title) / 2);
+        }
       }
 
       .cover {
@@ -126,7 +317,7 @@
         text-align: center;
       }
       .cover h1 {
-        margin: 0 0 1rem;
+        margin: 0;
         font-size: clamp(2rem, 4.8vw, 3.6rem);
         line-height: 1.1;
       }
@@ -176,9 +367,104 @@
         <p>One sentence on what this explains.</p>
       </section>
 
+      <!-- System: a map of parts, labelled arrows say what moves between them -->
       <section class="page">
-        <h2>Slide title</h2>
-        <div class="picture"></div>
+        <h2>A browser never talks to the database</h2>
+        <div class="picture">
+          <div class="flow">
+            <div class="node blue" data-link="asks">
+              <iconify-icon icon="solar:monitor-linear"></iconify-icon>
+              <strong>Browser</strong>
+            </div>
+            <div class="group">
+              <strong>Your server</strong>
+              <div class="flow">
+                <div class="node" data-link="queries">
+                  <iconify-icon icon="solar:server-linear"></iconify-icon>
+                  <strong>API</strong>
+                </div>
+                <div class="node">
+                  <iconify-icon icon="solar:database-linear"></iconify-icon>
+                  <strong>Database</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sequence: steps in order -->
+      <section class="page">
+        <h2>Every request takes three steps</h2>
+        <div class="picture">
+          <div class="flow">
+            <div class="node">
+              <iconify-icon icon="solar:letter-linear"></iconify-icon>
+              <strong>Ask</strong>
+              <p>The browser sends a request</p>
+            </div>
+            <div class="node">
+              <iconify-icon icon="solar:settings-linear"></iconify-icon>
+              <strong>Work</strong>
+              <p>The server finds the answer</p>
+            </div>
+            <div class="node">
+              <iconify-icon icon="solar:inbox-in-linear"></iconify-icon>
+              <strong>Answer</strong>
+              <p>The browser gets a response</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overlap in time: one lane per actor, the same column is the same moment -->
+      <section class="page">
+        <h2>Two clicks can create two orders</h2>
+        <p>The second request arrives before the first one is saved.</p>
+        <div class="picture">
+          <div class="lanes" style="--steps: 3">
+            <div class="lane">
+              <strong>Click 1</strong>
+              <span class="step" style="--at: 1">Any order yet? No</span>
+              <span class="step" style="--at: 3">Save order</span>
+            </div>
+            <div class="lane">
+              <strong>Click 2</strong>
+              <span class="step bad" style="--at: 2">Any order yet? No</span>
+              <span class="step bad" style="--at: 3">Save order again</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparison or decision: side by side, with what each one costs -->
+      <section class="page">
+        <h2>A cache trades freshness for speed</h2>
+        <div class="picture">
+          <div class="compare">
+            <div class="node">
+              <iconify-icon icon="solar:database-linear"></iconify-icon>
+              <strong>Ask the database</strong>
+              <p>Always fresh, slower</p>
+            </div>
+            <div class="node">
+              <iconify-icon icon="solar:bolt-linear"></iconify-icon>
+              <strong>Ask the cache</strong>
+              <p>Fast, sometimes stale</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Code: only the lines that carry the idea -->
+      <section class="page">
+        <h2>Save first, then read the id</h2>
+        <div class="picture">
+          <pre><code data-lang="js">
+            const user = await db.save({ name: "Ada" });
+            return user.id;
+          </code></pre>
+        </div>
       </section>
     </main>
 
@@ -258,9 +544,10 @@
       };
 
       for (const block of document.querySelectorAll("pre > code")) {
+        const code = dedent(block.textContent);
         const language = resolveLang(block);
-        const options = language ? { lang: language } : undefined;
-        block.innerHTML = highlight(dedent(block.textContent), options);
+        if (language) block.innerHTML = highlight(code, { lang: language });
+        else block.textContent = code;
       }
     </script>
   </body>
